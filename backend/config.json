@@ -1,0 +1,44 @@
+{
+  "project": {
+    "id": "proj_orbit_01",
+    "name": "Production Form Router",
+    "accessKey": "orb_live_9f4a2c8e1d70b643",
+    "targetEmails": [
+      "founder@orbitform.space",
+      "mayankgaurav@gmail.com"
+    ],
+    "fromEmail": "OrbitForm <noreply@orbitform.space>",
+    "backupFromEmail": "OrbitForm <noreply@priyanshugaurav.space>",
+    "blockDisposable": true,
+    "privacyMode": false,
+    "autoResponder": false,
+    "autoResponderMsg": "Thank you for reaching out! We received your submission through OrbitForm and will get back to you shortly.",
+    "webhooks": [
+      {
+        "id": "wh_discord_01",
+        "name": "Discord Alert Channel",
+        "url": "https://discord.com/api/webhooks/example",
+        "target": "discord",
+        "active": false
+      },
+      {
+        "id": "wh_slack_01",
+        "name": "Slack Leads",
+        "url": "https://hooks.slack.com/services/example",
+        "target": "slack",
+        "active": false
+      }
+    ],
+    "disposableDomains": [
+      "10minutemail.com",
+      "guerrillamail.com",
+      "temp-mail.org",
+      "mailinator.com",
+      "yopmail.com",
+      "throwawaymail.com",
+      "burnermail.io",
+      "tempmail.com",
+      "getnada.com"
+    ]
+  }
+}

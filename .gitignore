@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables (sensitive keys)
+.env
+.env.local
+.env.production
+
+# Local backend data
+backend/data/submissions.json
+backend/data/projects.json
+backend/data/*.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# TypeScript cache
+*.tsbuildinfo
