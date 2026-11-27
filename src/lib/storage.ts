@@ -16,7 +16,7 @@ export const DEFAULT_WORKSPACE: WorkspaceState = {
       domain: "orbitform.space",
       accessKey: "orb_live_9f4a2c8e1d70b643",
       targetEmails: ["priyanshugaurav01@gmail.com"],
-      resendApiKey: process.env.VITE_RESEND_API_KEY || "",
+      resendApiKey: (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_RESEND_API_KEY) ? import.meta.env.VITE_RESEND_API_KEY : "",
       fromEmail: "OrbitForm <noreply@orbitform.space>",
       backupFromEmail: "OrbitForm <noreply@priyanshugaurav.space>",
       blockDisposable: true,
@@ -55,7 +55,7 @@ export const DEFAULT_WORKSPACE: WorkspaceState = {
     blockDisposable: true,
     privacyMode: false,
     accessKey: "orb_live_9f4a2c8e1d70b643",
-    resendApiKey: process.env.VITE_RESEND_API_KEY || "",
+    resendApiKey: (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_RESEND_API_KEY) ? import.meta.env.VITE_RESEND_API_KEY : "",
   },
   submissions: [],
   webhooks: [

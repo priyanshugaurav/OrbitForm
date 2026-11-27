@@ -8,20 +8,30 @@ import fs from "node:fs";
 import { MongoClient } from "mongodb";
 
 // 1. Read .env for MONGODB_URI
-let MONGODB_URI = "mongodb+srv://priyanshugaurav01_db_user:o6Frx87R7KrwekZp@cluster0.sj7i9lg.mongodb.net/?retryWrites=true&w=majority";
+let MONGODB_URI = process.env.MONGODB_URI || "";
 try {
-  const envContent = fs.readFileSync("/Users/mayankgaurav/Projects/orbitformv2/.env", "utf8");
-  for (const line of envContent.split("\n")) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith("MONGODB_URI=")) {
-      const val = trimmed.split("=").slice(1).join("=").trim().replace(/^['"]|['"]$/g, "");
-      if (val) MONGODB_URI = val;
+  const envCandidates = [
+    "./.env",
+    "../.env",
+    "/Users/mayankgaurav/Projects/orbitformv2/.env"
+  ];
+  for (const envPath of envCandidates) {
+    if (fs.existsSync(envPath)) {
+      const envContent = fs.readFileSync(envPath, "utf8");
+      for (const line of envContent.split("\n")) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("MONGODB_URI=")) {
+          const val = trimmed.split("=").slice(1).join("=").trim().replace(/^['"]|['"]$/g, "");
+          if (val) MONGODB_URI = val;
+        }
+      }
+      if (MONGODB_URI) break;
     }
   }
 } catch (e) {}
 
-const BRIDGE_PORT = 8789;
-const client = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
+const BRIDGE_PORT = parseInt(process.env.BRIDGE_PORT || "8789", 10);
+const client = MONGODB_URI ? new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 5000 }) : null;
 let db = null;
 let isConnected = false;
 

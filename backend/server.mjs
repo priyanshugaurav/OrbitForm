@@ -46,7 +46,12 @@ for (let eIdx = 0; eIdx < ENV_PATHS.length; eIdx++) {
 
 // --- 1. CONFIGURATION & STATE ---
 let PORT = 8787;
-if (process.env.PORT) {
+if (process.env.NANOJS_PORT) {
+    let nPort = parseInt(process.env.NANOJS_PORT);
+    if (!isNaN(nPort) && nPort > 0) {
+        PORT = nPort;
+    }
+} else if (process.env.PORT) {
     let envPort = parseInt(process.env.PORT);
     if (!isNaN(envPort) && envPort > 0) {
         PORT = envPort;
@@ -74,25 +79,54 @@ if (process.env.BACKUP_FROM_EMAIL) {
     BACKUP_FROM = process.env.BACKUP_FROM_EMAIL;
 }
 
-let PROJECTS_PATH = "/Users/mayankgaurav/Projects/orbitformv2/backend/data/projects.json";
-let SUBMISSIONS_PATH = "/Users/mayankgaurav/Projects/orbitformv2/backend/data/submissions.json";
+let PROJECTS_PATH = "./backend/data/projects.json";
+let SUBMISSIONS_PATH = "./backend/data/submissions.json";
 
 // In-memory Projects and Submissions lists
 let projectsList = [];
 let submissionsList = [];
 
-// Load Projects from file
-try {
-    let projStr = fs.readFile(PROJECTS_PATH);
-    if (projStr && projStr.length > 0) {
-        let parsed = JSON.parse(projStr);
-        if (parsed && parsed.length !== undefined) {
-            projectsList = parsed;
-            console.log("[Projects] Loaded " + projectsList.length + " project(s).");
+// Try loading from candidate paths
+let projectFileCandidates = [
+    PROJECTS_PATH,
+    "/Users/mayankgaurav/Projects/orbitformv2/backend/data/projects.json",
+    "./data/projects.json"
+];
+
+for (let pIdx = 0; pIdx < projectFileCandidates.length; pIdx++) {
+    try {
+        let projStr = fs.readFile(projectFileCandidates[pIdx]);
+        if (projStr && projStr.length > 0) {
+            let parsed = JSON.parse(projStr);
+            if (parsed && parsed.length !== undefined) {
+                projectsList = parsed;
+                PROJECTS_PATH = projectFileCandidates[pIdx];
+                console.log("[Projects] Loaded " + projectsList.length + " project(s) from " + PROJECTS_PATH);
+                break;
+            }
         }
-    }
-} catch (e) {
-    console.log("[Projects] No existing projects.json, creating initial default.");
+    } catch (e) {}
+}
+
+let submissionFileCandidates = [
+    SUBMISSIONS_PATH,
+    "/Users/mayankgaurav/Projects/orbitformv2/backend/data/submissions.json",
+    "./data/submissions.json"
+];
+
+for (let sIdx = 0; sIdx < submissionFileCandidates.length; sIdx++) {
+    try {
+        let subStr = fs.readFile(submissionFileCandidates[sIdx]);
+        if (subStr && subStr.length > 0) {
+            let parsedSubs = JSON.parse(subStr);
+            if (parsedSubs && parsedSubs.length !== undefined) {
+                submissionsList = parsedSubs;
+                SUBMISSIONS_PATH = submissionFileCandidates[sIdx];
+                console.log("[Storage] Loaded " + submissionsList.length + " persisted submissions from " + SUBMISSIONS_PATH);
+                break;
+            }
+        }
+    } catch (e) {}
 }
 
 if (projectsList.length === 0) {
@@ -147,20 +181,6 @@ if (projectsList.length === 0) {
     try {
         fs.writeFile(PROJECTS_PATH, JSON.stringify(projectsList));
     } catch (e) {}
-}
-
-// Load Submissions from file
-try {
-    let subStr = fs.readFile(SUBMISSIONS_PATH);
-    if (subStr && subStr.length > 0) {
-        let parsedSubs = JSON.parse(subStr);
-        if (parsedSubs && parsedSubs.length !== undefined) {
-            submissionsList = parsedSubs;
-            console.log("[Storage] Loaded " + submissionsList.length + " persisted submissions.");
-        }
-    }
-} catch (e) {
-    console.log("[Storage] Initialized empty submissions list.");
 }
 
 function persistSubmissions() {
